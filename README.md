@@ -6,7 +6,7 @@ Built for the C3 Labs AI Engineering Lab 1 (Milestone M1).
 
 **Render URL:** https://itech-lab.onrender.com
 
-**Bonus Vercel chat page:** _to be added after deployment_
+**Bonus Vercel chat page:** https://itech-lab-bonus.vercel.app
 
 ## What the server does
 
