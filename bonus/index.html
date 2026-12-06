@@ -1,0 +1,701 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab 1 — LLM Service</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#57F1DB',
+        'on-primary': '#003731',
+        'primary-container': '#2DD4BF',
+        'on-primary-container': '#00574D',
+        'secondary': '#9CD1C6',
+        'on-secondary': '#003731',
+        'secondary-container': '#1A4F47',
+        'on-secondary-container': '#8BBFB5',
+        'tertiary': '#FFD1AA',
+        'on-tertiary': '#4B2800',
+        'tertiary-container': '#5C3408',
+        'on-tertiary-container': '#FFEDD5',
+        'info': '#7DD3FC',
+        'on-info': '#082F49',
+        'info-container': '#0C4A6E',
+        'on-info-container': '#E0F2FE',
+        'violet': '#C4B5FD',
+        'on-violet': '#2E1065',
+        'violet-container': '#3B2F63',
+        'on-violet-container': '#EDE9FE',
+        'success': '#6EE7B7',
+        'on-success': '#022C22',
+        'success-container': '#064E3B',
+        'on-success-container': '#D1FAE5',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#0E1513',
+        'on-background': '#DDE4E1',
+        'surface': '#0E1513',
+        'surface-container-lowest': '#09100E',
+        'surface-container-low': '#161D1B',
+        'surface-container': '#1A211F',
+        'surface-container-high': '#242B2A',
+        'surface-container-highest': '#2F3634',
+        'on-surface': '#DDE4E1',
+        'on-surface-variant': '#BACAC5',
+        'outline': '#859490',
+        'outline-variant': '#2C3835',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '18px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '27px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&amp;family=Geist:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+
+    .ambient-glow {
+      background:
+        radial-gradient(50% 42% at 12% 10%, rgba(20, 184, 166, 0.36) 0%, rgba(14, 21, 19, 0) 68%),
+        radial-gradient(48% 42% at 88% 12%, rgba(56, 189, 248, 0.32) 0%, rgba(14, 21, 19, 0) 68%),
+        radial-gradient(45% 40% at 50% 24%, rgba(124, 58, 237, 0.28) 0%, rgba(14, 21, 19, 0) 70%),
+        radial-gradient(48% 42% at 16% 58%, rgba(236, 72, 153, 0.22) 0%, rgba(14, 21, 19, 0) 70%),
+        radial-gradient(48% 42% at 86% 60%, rgba(16, 185, 129, 0.26) 0%, rgba(14, 21, 19, 0) 70%),
+        radial-gradient(50% 42% at 24% 92%, rgba(245, 158, 11, 0.22) 0%, rgba(14, 21, 19, 0) 70%),
+        radial-gradient(52% 45% at 78% 92%, rgba(99, 102, 241, 0.28) 0%, rgba(14, 21, 19, 0) 72%),
+        linear-gradient(135deg, #0D1B2A 0%, #15142B 48%, #0E1F1C 100%);
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .answer-prose {
+      line-height: 1.7;
+    }
+
+    @keyframes dotPulse {
+      0%, 80%, 100% { opacity: 0.25; }
+      40% { opacity: 1; }
+    }
+
+    .dot-pulse-1 { animation: dotPulse 1.4s infinite ease-in-out 0s; }
+    .dot-pulse-2 { animation: dotPulse 1.4s infinite ease-in-out 0.2s; }
+    .dot-pulse-3 { animation: dotPulse 1.4s infinite ease-in-out 0.4s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .dot-pulse-1,
+      .dot-pulse-2,
+      .dot-pulse-3 {
+        animation: none !important;
+        opacity: 0.85;
+      }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-surface">
+  <div class="relative min-h-screen flex flex-col justify-between overflow-x-hidden">
+    <div class="ambient-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+    <main class="relative w-full mx-auto px-md sm:px-lg py-xl sm:py-2xl flex flex-col gap-lg" style="max-width: 760px;">
+      <header class="flex flex-col gap-sm">
+        <span class="font-label text-label-sm uppercase text-primary" data-design-text-token="label-sm">
+          Lab 1 · Milestone M1
+        </span>
+        <h1 class="font-display text-display-md-mobile sm:text-display-md text-on-surface text-balance" data-design-text-token="display-md">
+          LLM Service
+        </h1>
+        <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+          Ask anything. Answers stream live, with <span class="text-info font-medium">Gemini</span> → <span class="text-violet font-medium">OpenRouter</span> → <span class="text-success font-medium">NVIDIA</span> fallback and caching.
+        </p>
+      </header>
+
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-lg">
+        <div class="flex items-center justify-between gap-md">
+          <div role="tablist" aria-label="Service modes" class="inline-flex items-center gap-xs p-xs rounded-md bg-surface-container-low border border-outline-variant">
+            <button role="tab" id="tab-ask" type="button" aria-selected="true" aria-controls="panel-ask" tabindex="0" class="px-md py-sm rounded-sm bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+              <span data-design-text-token="label-lg">Ask</span>
+            </button>
+            <button role="tab" id="tab-extract" type="button" aria-selected="false" aria-controls="panel-extract" tabindex="-1" class="px-md py-sm rounded-sm text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+              <span data-design-text-token="label-lg">Extract</span>
+            </button>
+          </div>
+        </div>
+
+        <section role="tabpanel" id="panel-ask" aria-labelledby="tab-ask" tabindex="0" class="flex flex-col gap-lg focus:outline-none">
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-xl bg-surface-container-low border border-outline-variant p-md sm:p-lg flex flex-col gap-md">
+            <label for="ask-input" class="sr-only">Ask anything</label>
+            <textarea id="ask-input" rows="3" placeholder="Ask anything..." class="w-full rounded-md bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface placeholder:text-outline resize-y focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary"></textarea>
+
+            <footer class="flex flex-wrap items-center justify-between gap-sm">
+              <span class="font-body text-body-sm text-outline" data-design-text-token="body-sm">
+                Enter to send · Shift+Enter for newline
+              </span>
+
+              <button id="send-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-low active:bg-primary-container disabled:opacity-40 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">arrow_upward</span>
+                <span id="send-btn-label" data-design-text-token="label-lg">Send</span>
+              </button>
+            </footer>
+          </article>
+
+          <div id="suggestions-row" class="flex flex-wrap items-center gap-sm" aria-label="Suggested prompts">
+            <button type="button" data-prompt="Explain what an API is" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="suggestion-chip inline-flex items-center gap-xs px-md py-sm rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container-high hover:text-on-surface hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+              <span class="material-symbols-outlined text-body-sm text-primary" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-sm">Explain what an API is</span>
+            </button>
+            <button type="button" data-prompt="Summarize the fallback logic" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="suggestion-chip inline-flex items-center gap-xs px-md py-sm rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container-high hover:text-on-surface hover:border-violet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+              <span class="material-symbols-outlined text-body-sm text-violet" aria-hidden="true">alt_route</span>
+              <span data-design-text-token="label-sm">Summarize the fallback logic</span>
+            </button>
+            <button type="button" data-prompt="Write a haiku about caching" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="suggestion-chip inline-flex items-center gap-xs px-md py-sm rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container-high hover:text-on-surface hover:border-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+              <span class="material-symbols-outlined text-body-sm text-tertiary" aria-hidden="true">bolt</span>
+              <span data-design-text-token="label-sm">Write a haiku about caching</span>
+            </button>
+          </div>
+
+          <div id="status-row" aria-live="polite" class="flex flex-wrap items-center justify-between gap-sm px-xs">
+            <div id="status-waiting" class="hidden items-center gap-sm">
+              <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">progress_activity</span>
+              <span id="waiting-text" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+                Thinking...
+              </span>
+              <span id="waiting-dots" class="hidden items-center gap-xs" aria-hidden="true">
+                <span class="w-1.5 h-1.5 rounded-full bg-tertiary dot-pulse-1"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-tertiary dot-pulse-2"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-tertiary dot-pulse-3"></span>
+              </span>
+            </div>
+
+            <div id="status-meta" class="hidden flex-wrap items-center gap-sm">
+              <span id="meta-provider" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-info-container text-on-info-container font-label text-label-sm" data-design-text-token="label-sm">
+                Gemini
+              </span>
+              <span id="meta-model" class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">
+                gemini-3.5-flash-lite
+              </span>
+              <span class="text-outline" aria-hidden="true">·</span>
+              <span id="meta-latency" class="inline-flex items-center px-sm py-xs rounded-full bg-tertiary-container text-on-tertiary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">
+                —
+              </span>
+              <span id="meta-cached" class="hidden items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm" data-design-text-token="label-sm">
+                cached
+              </span>
+            </div>
+          </div>
+
+          <div id="error-banner" role="alert" class="hidden rounded-lg bg-error-container border border-error px-md py-sm flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-body-md text-on-error-container" aria-hidden="true">error</span>
+              <p id="error-message" class="font-body text-body-sm text-on-error-container" data-design-text-token="body-sm">
+                The request failed.
+              </p>
+            </div>
+            <button id="retry-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="shrink-0 inline-flex items-center justify-center gap-xs px-md py-xs rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span data-design-text-token="label-sm">Retry</span>
+            </button>
+          </div>
+
+          <article id="answer-card" data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-xl bg-surface-container-low border border-outline-variant p-md sm:p-lg flex flex-col gap-md min-h-[180px]">
+            <header class="flex items-center justify-between gap-md pb-sm border-b border-outline-variant">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">
+                Response
+              </span>
+              <button id="copy-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="secondary" type="button" aria-label="Copy answer" class="inline-flex items-center justify-center gap-xs px-sm py-xs rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-on-surface hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-low">
+                <span id="copy-icon" class="material-symbols-outlined text-body-sm" aria-hidden="true">content_copy</span>
+                <span id="copy-label" data-design-text-token="label-sm">Copy</span>
+              </button>
+            </header>
+
+            <div id="answer-body" aria-live="polite" aria-atomic="false" class="answer-prose font-body text-body-lg text-on-surface text-pretty whitespace-pre-wrap" data-design-text-token="body-lg"><span class="text-outline">Answers stream in here.</span></div>
+          </article>
+        </section>
+
+        <section role="tabpanel" id="panel-extract" aria-labelledby="tab-extract" tabindex="0" hidden class="flex flex-col gap-lg focus:outline-none">
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-xl bg-surface-container-low border border-outline-variant p-md sm:p-lg flex flex-col gap-md">
+            <label for="extract-input" class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">
+              Unstructured text
+            </label>
+            <textarea id="extract-input" rows="3" placeholder="Paste messy text (e.g. Rahul paid 500 rupees on 3 Dec)" class="w-full rounded-md bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface placeholder:text-outline resize-y focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary">Rahul paid 500 rupees on 3 Dec</textarea>
+
+            <footer class="flex items-center justify-between gap-sm flex-wrap">
+              <span class="font-body text-body-sm text-outline" data-design-text-token="body-sm">
+                Ctrl+Enter to extract
+              </span>
+              <button id="extract-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-low active:bg-primary-container disabled:opacity-40 disabled:cursor-not-allowed">
+                <span data-design-text-token="label-lg">Extract</span>
+              </button>
+            </footer>
+            <p id="extract-status" role="status" class="font-body text-body-sm text-on-surface-variant min-h-[20px]"></p>
+          </article>
+
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-xl bg-surface-container-low border border-outline-variant p-md sm:p-lg flex flex-col gap-md">
+            <header class="flex items-center justify-between gap-md pb-sm border-b border-outline-variant">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">
+                Structured output
+              </span>
+              <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">
+                application/json
+              </span>
+            </header>
+
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-md">
+              <div class="rounded-md bg-surface-container p-md border border-outline-variant flex flex-col gap-xs">
+                <dt class="font-mono text-mono-sm text-primary uppercase" data-design-text-token="mono-sm">name</dt>
+                <dd id="ext-name" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">—</dd>
+              </div>
+              <div class="rounded-md bg-surface-container p-md border border-outline-variant flex flex-col gap-xs">
+                <dt class="font-mono text-mono-sm text-tertiary uppercase" data-design-text-token="mono-sm">amount</dt>
+                <dd id="ext-amount" class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">—</dd>
+              </div>
+              <div class="rounded-md bg-surface-container p-md border border-outline-variant flex flex-col gap-xs">
+                <dt class="font-mono text-mono-sm text-info uppercase" data-design-text-token="mono-sm">date</dt>
+                <dd id="ext-date" class="font-title text-title-md text-on-surface tabular-nums" data-design-text-token="title-md">—</dd>
+              </div>
+              <div class="rounded-md bg-surface-container p-md border border-outline-variant flex flex-col gap-xs">
+                <dt class="font-mono text-mono-sm text-violet uppercase" data-design-text-token="mono-sm">currency</dt>
+                <dd id="ext-currency" class="font-title text-title-md text-on-surface" data-design-text-token="title-md">—</dd>
+              </div>
+            </dl>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <footer class="relative w-full mx-auto px-md sm:px-lg pb-lg" style="max-width: 760px;">
+      <p class="font-body text-body-sm text-outline text-center text-pretty" data-design-text-token="body-sm">
+        The free Render instance sleeps after 15 minutes; the first request may take about a minute.
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+      var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+
+      function activateTab(tab) {
+        tabs.forEach(function (t) {
+          var selected = t === tab;
+          t.setAttribute('aria-selected', selected ? 'true' : 'false');
+          t.setAttribute('tabindex', selected ? '0' : '-1');
+          if (selected) {
+            t.classList.add('bg-surface-container-high', 'text-on-surface');
+            t.classList.remove('text-on-surface-variant');
+          } else {
+            t.classList.remove('bg-surface-container-high', 'text-on-surface');
+            t.classList.add('text-on-surface-variant');
+          }
+        });
+
+        panels.forEach(function (panel) {
+          var targetId = tab.getAttribute('aria-controls');
+          if (panel.id === targetId) {
+            panel.removeAttribute('hidden');
+          } else {
+            panel.setAttribute('hidden', '');
+          }
+        });
+      }
+
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener('click', function () {
+          activateTab(tab);
+        });
+        tab.addEventListener('keydown', function (e) {
+          var nextIndex = null;
+          if (e.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+          if (e.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+          if (e.key === 'Home') nextIndex = 0;
+          if (e.key === 'End') nextIndex = tabs.length - 1;
+          if (nextIndex !== null) {
+            e.preventDefault();
+            tabs[nextIndex].focus();
+            activateTab(tabs[nextIndex]);
+          }
+        });
+      });
+
+      var askInput = document.getElementById('ask-input');
+      var sendBtn = document.getElementById('send-btn');
+      var sendBtnLabel = document.getElementById('send-btn-label');
+      var statusWaiting = document.getElementById('status-waiting');
+      var waitingText = document.getElementById('waiting-text');
+      var waitingDots = document.getElementById('waiting-dots');
+      var statusMeta = document.getElementById('status-meta');
+      var metaProvider = document.getElementById('meta-provider');
+      var metaModel = document.getElementById('meta-model');
+      var metaLatency = document.getElementById('meta-latency');
+      var metaCached = document.getElementById('meta-cached');
+      var errorBanner = document.getElementById('error-banner');
+      var errorMessage = document.getElementById('error-message');
+      var retryBtn = document.getElementById('retry-btn');
+      var answerBody = document.getElementById('answer-body');
+      var copyBtn = document.getElementById('copy-btn');
+      var copyIcon = document.getElementById('copy-icon');
+      var copyLabel = document.getElementById('copy-label');
+      var extractInput = document.getElementById('extract-input');
+      var extractBtn = document.getElementById('extract-btn');
+      var extractStatus = document.getElementById('extract-status');
+      var extName = document.getElementById('ext-name');
+      var extAmount = document.getElementById('ext-amount');
+      var extDate = document.getElementById('ext-date');
+      var extCurrency = document.getElementById('ext-currency');
+
+      var baseUrl = null;
+      var isStreaming = false;
+      var isExtracting = false;
+      var lastPrompt = '';
+      var wakeTimer = null;
+
+      async function resolveBaseUrl() {
+        if (baseUrl !== null) return baseUrl;
+        try {
+          var response = await fetch('/api/config', { cache: 'no-store' });
+          if (response.ok) {
+            var config = await response.json();
+            if (config && typeof config.url === 'string' && config.url.trim()) {
+              baseUrl = config.url.trim().replace(/\/+$/, '');
+              return baseUrl;
+            }
+            throw new Error('RENDER_URL is not set in the Vercel environment variables.');
+          }
+        } catch (error) {
+          if (error && String(error.message).indexOf('RENDER_URL') !== -1) throw error;
+        }
+        baseUrl = '';
+        return baseUrl;
+      }
+
+      function setStreaming(value) {
+        isStreaming = value;
+        sendBtn.disabled = value;
+        sendBtnLabel.textContent = value ? 'Streaming' : 'Send';
+      }
+
+      function showWaiting(text, dots) {
+        statusWaiting.classList.remove('hidden');
+        statusWaiting.classList.add('flex');
+        waitingText.textContent = text;
+        if (dots) {
+          waitingDots.classList.remove('hidden');
+          waitingDots.classList.add('inline-flex');
+        } else {
+          waitingDots.classList.add('hidden');
+          waitingDots.classList.remove('inline-flex');
+        }
+      }
+
+      function hideWaiting() {
+        statusWaiting.classList.add('hidden');
+        statusWaiting.classList.remove('flex');
+      }
+
+      function hideError() {
+        errorBanner.classList.add('hidden');
+      }
+
+      function showError(message) {
+        errorMessage.textContent = message || 'The request failed.';
+        errorBanner.classList.remove('hidden');
+      }
+
+      function providerBadgeClass(provider) {
+        var name = String(provider || '').toLowerCase();
+        if (name === 'openrouter') return 'bg-violet-container text-on-violet-container';
+        if (name === 'nvidia') return 'bg-success-container text-on-success-container';
+        if (name === 'groq') return 'bg-tertiary-container text-on-tertiary-container';
+        return 'bg-info-container text-on-info-container';
+      }
+
+      function showMeta(payload) {
+        if (!payload) return;
+        if (payload.provider) {
+          metaProvider.textContent = payload.provider;
+          metaProvider.className = 'inline-flex items-center gap-xs px-sm py-xs rounded-full font-label text-label-sm ' + providerBadgeClass(payload.provider);
+        }
+        if (payload.model) metaModel.textContent = payload.model;
+        if (typeof payload.latency_ms === 'number' && payload.latency_ms > 0) {
+          metaLatency.textContent = (payload.latency_ms / 1000).toFixed(2) + 's';
+        }
+        if (payload.cached) {
+          metaCached.classList.remove('hidden');
+          metaCached.classList.add('inline-flex');
+        } else {
+          metaCached.classList.add('hidden');
+          metaCached.classList.remove('inline-flex');
+        }
+        statusMeta.classList.remove('hidden');
+        statusMeta.classList.add('flex');
+      }
+
+      function applyEvent(event) {
+        if (!event || !event.type) return;
+        if (event.type === 'meta') {
+          hideWaiting();
+          showMeta(event);
+        } else if (event.type === 'delta') {
+          hideWaiting();
+          answerBody.textContent += event.text || '';
+        } else if (event.type === 'done') {
+          hideWaiting();
+          showMeta(event);
+          setStreaming(false);
+        } else if (event.type === 'error') {
+          hideWaiting();
+          showError(event.message);
+          setStreaming(false);
+        }
+      }
+
+      async function runPrompt(rawPrompt) {
+        var prompt = (rawPrompt || '').trim();
+        if (!prompt || isStreaming) return;
+        lastPrompt = prompt;
+
+        clearTimeout(wakeTimer);
+        hideError();
+        hideWaiting();
+        setStreaming(true);
+        statusMeta.classList.add('hidden');
+        statusMeta.classList.remove('flex');
+        metaCached.classList.add('hidden');
+        answerBody.textContent = '';
+        showWaiting('Thinking...', false);
+
+        wakeTimer = window.setTimeout(function () {
+          showWaiting('Waking up the server, please wait...', true);
+        }, 4000);
+
+        try {
+          var base = await resolveBaseUrl();
+          var response = await fetch(base + '/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: prompt }),
+          });
+          clearTimeout(wakeTimer);
+
+          if (!response.ok || !response.body) {
+            var detail = '';
+            try {
+              detail = await response.text();
+            } catch (ignored) {
+              detail = '';
+            }
+            throw new Error('HTTP ' + response.status + (detail ? ': ' + detail.slice(0, 200) : ''));
+          }
+
+          hideWaiting();
+          var reader = response.body.getReader();
+          var decoder = new TextDecoder();
+          var buffer = '';
+
+          while (true) {
+            var result = await reader.read();
+            if (result.done) break;
+            buffer += decoder.decode(result.value, { stream: true }).replace(/\r\n/g, '\n');
+
+            var boundary = buffer.indexOf('\n\n');
+            while (boundary !== -1) {
+              var block = buffer.slice(0, boundary);
+              buffer = buffer.slice(boundary + 2);
+              var line = block.split('\n').find(function (item) {
+                return item.indexOf('data: ') === 0;
+              });
+              if (line) {
+                try {
+                  applyEvent(JSON.parse(line.slice(6)));
+                } catch (ignored) {
+                  /* skip malformed event */
+                }
+              }
+              boundary = buffer.indexOf('\n\n');
+            }
+          }
+        } catch (error) {
+          hideWaiting();
+          showError(error && error.message ? error.message : 'The request failed.');
+        } finally {
+          clearTimeout(wakeTimer);
+          hideWaiting();
+          setStreaming(false);
+        }
+      }
+
+      sendBtn.addEventListener('click', function () {
+        runPrompt(askInput.value);
+      });
+
+      askInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          runPrompt(askInput.value);
+        }
+      });
+
+      retryBtn.addEventListener('click', function () {
+        runPrompt(lastPrompt);
+      });
+
+      var chips = Array.prototype.slice.call(document.querySelectorAll('.suggestion-chip'));
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var prompt = chip.getAttribute('data-prompt');
+          askInput.value = prompt;
+          runPrompt(prompt);
+        });
+      });
+
+      copyBtn.addEventListener('click', function () {
+        var text = answerBody.textContent || '';
+        function markCopied() {
+          copyIcon.textContent = 'check';
+          copyLabel.textContent = 'Copied';
+          setTimeout(function () {
+            copyIcon.textContent = 'content_copy';
+            copyLabel.textContent = 'Copy';
+          }, 1500);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(markCopied).catch(function () {});
+        } else {
+          try {
+            var helper = document.createElement('textarea');
+            helper.value = text;
+            document.body.appendChild(helper);
+            helper.select();
+            document.execCommand('copy');
+            document.body.removeChild(helper);
+            markCopied();
+          } catch (ignored) {
+            /* clipboard unavailable */
+          }
+        }
+      });
+
+      async function runExtract() {
+        var raw = (extractInput.value || '').trim();
+        if (!raw || isExtracting) return;
+        isExtracting = true;
+        extractBtn.disabled = true;
+        extractStatus.textContent = 'Extracting...';
+        extractStatus.className = 'font-body text-body-sm text-on-surface-variant min-h-[20px]';
+
+        try {
+          var base = await resolveBaseUrl();
+          var response = await fetch(base + '/extract', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: raw }),
+          });
+          if (!response.ok) {
+            var detail = '';
+            try {
+              detail = await response.text();
+            } catch (ignored) {
+              detail = '';
+            }
+            throw new Error('HTTP ' + response.status + (detail ? ': ' + detail.slice(0, 200) : ''));
+          }
+          var body = await response.json();
+          var data = body.data || {};
+          extName.textContent = data.name == null ? '—' : data.name;
+          extAmount.textContent = data.amount == null ? '—' : String(data.amount);
+          extDate.textContent = data.date == null ? '—' : data.date;
+          extCurrency.textContent = data.currency == null ? '—' : data.currency;
+          var parts = [];
+          if (body.provider) parts.push(body.provider);
+          if (body.model) parts.push(body.model);
+          if (typeof body.latency_ms === 'number') parts.push((body.latency_ms / 1000).toFixed(2) + 's');
+          if (body.cached) parts.push('cached');
+          extractStatus.textContent = parts.join(' · ');
+          extractStatus.className = 'font-body text-body-sm text-success min-h-[20px]';
+        } catch (error) {
+          extractStatus.textContent = error && error.message ? error.message : 'Extraction failed.';
+          extractStatus.className = 'font-body text-body-sm text-error min-h-[20px]';
+        } finally {
+          isExtracting = false;
+          extractBtn.disabled = false;
+        }
+      }
+
+      extractBtn.addEventListener('click', runExtract);
+      extractInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          runExtract();
+        }
+      });
+    })();
+  </script>
+</body></html>
