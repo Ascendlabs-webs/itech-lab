@@ -4,6 +4,8 @@ A small FastAPI service that sits in front of three free LLM providers. Other pr
 
 Built for the C3 Labs AI Engineering Lab 1 (Milestone M1).
 
+**GitHub repository:** https://github.com/Ascendlabs-webs/itech-lab
+
 **Render URL:** https://itech-lab.onrender.com
 
 **Bonus Vercel chat page:** https://itech-lab-bonus.vercel.app
@@ -64,7 +66,7 @@ curl http://localhost:8000/extract \
     "currency": "INR"
   },
   "provider": "gemini",
-  "model": "gemini-2.5-flash",
+  "model": "gemini-3.5-flash-lite",
   "latency_ms": 1180,
   "attempts": 1,
   "cached": false
