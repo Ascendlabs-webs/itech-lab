@@ -149,10 +149,12 @@ Add `NVIDIA_API_KEY` and `GEMINI_API_KEY` (and `DATABASE_URL` if using Postgres)
 
 ### CI Screenshots
 
-> After pushing a passing run and an intentional failing run, save screenshots to `docs/ci-green.png` and `docs/ci-red.png`.
+- **Red run** - eval gate fails (exit code 1) because no repository secrets were configured yet and the deployed URL did not expose `/answer`: [docs/ci-red.png](docs/ci-red.png)
+- **Green run** - all steps pass after adding `GEMINI_API_KEY` and `NVIDIA_API_KEY` secrets: [docs/ci-green.png](docs/ci-green.png)
 
-- **Green run:** `docs/ci-green.png`
-- **Red run (intentional prompt break):** `docs/ci-red.png`
+![CI green run](docs/ci-green.png)
+
+![CI red run](docs/ci-red.png)
 
 ## Lab 1 Latency Benchmark
 
