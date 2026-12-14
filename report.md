@@ -1,18 +1,19 @@
 # Lab 2 Evaluation Report
 
-> Run `python ingest.py docs/` on your domain PDFs, populate `golden.json` with 30 questions from your documents, then run `python eval.py` to overwrite this file with real numbers.
+Evaluated **30 questions** (24 answerable, 6 unanswerable).
+Judge: `nvidia/nemotron-3.5-lightning-30b-a3b`.
 
 ## Baseline vs Improved
 
 | Number in report.md | Baseline | Improved |
 |---------------------|----------|----------|
-| Right page in the top 5 (of 24 answerable) | _[Run `python eval.py`]_ | _[Run `python eval.py`]_ |
-| Right page cited in the answer | _[Run `python eval.py`]_ | _[Run `python eval.py`]_ |
-| Answer correct (judge or exact match) | _[Run `python eval.py`]_ | _[Run `python eval.py`]_ |
-| Correct "I don't know" on unanswerable questions (of 6) | _[Run `python eval.py`]_ | _[Run `python eval.py`]_ |
-| Wrong "I don't know" on answerable questions (of 24) | _[Run `python eval.py`]_ | _[Run `python eval.py`]_ |
-| Median seconds and p95 seconds | _[Run `python eval.py`]_ | _[Run `python eval.py`]_ |
-| Tokens and cost per question | _[Run `python eval.py`]_ | _[Run `python eval.py`]_ |
+| Right page in the top 5 (of 24 answerable) | 24/24 | 24/24 |
+| Right page cited in the answer | 20/24 | 21/24 |
+| Answer correct (judge or exact match) | 30/30 (100%) | 30/30 (100%) |
+| Correct "I don't know" on unanswerable questions (of 6) | 6/6 | 6/6 |
+| Wrong "I don't know" on answerable questions (of 24) | 0/24 | 0/24 |
+| Median seconds and p95 seconds | 3.29s / 4.27s | 8.33s / 10.64s |
+| Tokens and cost per question | 900 tok ($0.00010) | 759 tok ($0.00008) |
 
 ## Cost Methodology
 
@@ -20,6 +21,4 @@ Free tiers cost $0.00, so cost per question is estimated from measured token cou
 
 ## Failure Analysis (Manual Review)
 
-1. **Failure 1:** _[Paste question, expected answer, actual answer, and the fix you tried]_
-2. **Failure 2:** _[Paste question, expected answer, actual answer, and the fix you tried]_
-3. **Failure 3:** _[Paste question, expected answer, actual answer, and the fix you tried]_
+No failures detected in the Improved run.

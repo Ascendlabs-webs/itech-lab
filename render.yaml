@@ -22,6 +22,6 @@ services:
       - key: RAG_DATA_DIR
         value: data
       - key: RERANK_THRESHOLD
-        value: "0.25"
+        value: "0.06"
       - key: DATABASE_URL
         sync: false

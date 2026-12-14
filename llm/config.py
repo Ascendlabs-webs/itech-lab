@@ -15,10 +15,10 @@ DEFAULT_MODELS = {
     "groq": "openai/gpt-oss-120b",
     "openrouter": "nvidia/nemotron-3.5-lightning:free",
     "nvidia": "nvidia/nemotron-3.5-lightning-30b-a3b",
-    "embed": "nvidia/llama-3.2-nv-embedqa-1b-v2",
-    "gemini_embed": "text-embedding-004",
-    "rerank": "nvidia/llama-3.2-nv-rerankqa-1b-v2",
-    "vision": "gemini-2.5-flash",
+    "embed": "nvidia/nemotron-3.5-embed-1b",
+    "gemini_embed": "gemini-embedding-001",
+    "rerank": "nvidia/nemotron-3.5-rerank-8b",
+    "vision": "gemini-3.5-flash",
     "judge": "nvidia/nemotron-3.5-lightning-30b-a3b",
 }
 
@@ -74,14 +74,14 @@ class Settings:
     rerank_model: str = DEFAULT_MODELS["rerank"]
     rerank_url: str = (
         "https://ai.api.nvidia.com/v1/retrieval/nvidia/"
-        "llama-3_2-nv-rerankqa-1b-v2/reranking"
+        "nemotron-3.5-rerank-8b/reranking"
     )
     vision_model: str = DEFAULT_MODELS["vision"]
     judge_provider: str = "nvidia"
     judge_model: str = DEFAULT_MODELS["judge"]
     rag_data_dir: str = "data"
     database_url: str = ""
-    rerank_threshold: float = 0.25
+    rerank_threshold: float = 0.06
     retrieval_top_k: int = 20
     rerank_top_k: int = 5
 
@@ -135,14 +135,14 @@ def load_settings() -> Settings:
         rerank_url=_env(
             "RERANK_URL",
             "https://ai.api.nvidia.com/v1/retrieval/nvidia/"
-            "llama-3_2-nv-rerankqa-1b-v2/reranking",
+            "nemotron-3.5-rerank-8b/reranking",
         ),
         vision_model=_env("VISION_MODEL", DEFAULT_MODELS["vision"]),
         judge_provider=_env("JUDGE_PROVIDER", "nvidia").lower(),
         judge_model=_env("JUDGE_MODEL", DEFAULT_MODELS["judge"]),
         rag_data_dir=_env("RAG_DATA_DIR", "data"),
         database_url=_env("DATABASE_URL", ""),
-        rerank_threshold=_env_float("RERANK_THRESHOLD", 0.25),
+        rerank_threshold=_env_float("RERANK_THRESHOLD", 0.06),
         retrieval_top_k=_env_int("RETRIEVAL_TOP_K", 20),
         rerank_top_k=_env_int("RERANK_TOP_K", 5),
     )

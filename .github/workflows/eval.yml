@@ -1,0 +1,24 @@
+name: eval
+
+on: [push]
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - name: Eval gate (10 questions, pass at 70%)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          if [ -n "$GEMINI_API_KEY" ] && [ -n "$NVIDIA_API_KEY" ]; then
+            python eval.py --n 10 --min-score 0.70
+          else
+            python eval.py --url https://itech-lab.onrender.com --n 10 --min-score 0.70
+          fi

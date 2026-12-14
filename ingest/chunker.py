@@ -24,7 +24,7 @@ def check_title_quality(title: str) -> tuple[bool, str]:
 def infer_section_title(text: str, fallback: str = "") -> str:
     """Extract the first non-empty heading-like line from a text block."""
     for line in text.splitlines():
-        candidate = line.strip().lstrip("#").strip()
+        candidate = line.strip().lstrip("#").strip("*").strip()
         if candidate:
             # Keep short heading lines as section titles
             if len(candidate) <= 100:
@@ -87,16 +87,17 @@ def build_chunks_for_page(
     needs_review, review_note = check_title_quality(resolved_section)
 
     if text.strip():
+        text_chunk_type = "scan" if page_type == "scan" else "text"
         for piece in chunk_words(text, chunk_size=chunk_size, overlap=overlap):
             seq += 1
             header = make_header(source, resolved_section, page)
             chunks.append(
                 Chunk(
-                    id=f"{clean_stem}_p{page}_{page_type}_{seq}",
+                    id=f"{clean_stem}_p{page}_{text_chunk_type}_{seq}",
                     source=source,
                     page=page,
                     section=resolved_section,
-                    chunk_type="scan" if page_type == "scan" else "text",
+                    chunk_type=text_chunk_type,
                     text=piece,
                     header=header,
                     needs_review=needs_review,

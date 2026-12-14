@@ -1,0 +1,156 @@
+[
+  {
+    "id": "UPI_Payments_Handbook_pdf_p1_text_1",
+    "source": "UPI_Payments_Handbook.pdf",
+    "page": 1,
+    "section": "1. Overview of UPI",
+    "chunk_type": "text",
+    "text": "1. Overview of UPI The Unified Payments Interface (UPI) is a real-time payment system developed by the National Payments Corporation of India (NPCI). It was launched in 2016 and is regulated by the Reserve Bank of India (RBI). UPI lets a customer send money instantly, 24 hours a day, seven days a week, using a Virtual Payment Address (VPA) such as name@bank. Unlike card payments, UPI does not require the payer to enter card details. The payer approves the payment with a UPI PIN inside a Payment Service Provider (PSP) app. NPCI operates the central switch that routes messages between the remitter bank and the beneficiary bank. UPI supports person-to-person (P2P) and person-to-merchant (P2M) payments. It is available through all",
+    "header": "Document: UPI_Payments_Handbook.pdf | Section: 1. Overview of UPI | Page: 1",
+    "needs_review": false,
+    "review_note": ""
+  },
+  {
+    "id": "UPI_Payments_Handbook_pdf_p1_text_2",
+    "source": "UPI_Payments_Handbook.pdf",
+    "page": 1,
+    "section": "1. Overview of UPI",
+    "chunk_type": "text",
+    "text": "app. NPCI operates the central switch that routes messages between the remitter bank and the beneficiary bank. UPI supports person-to-person (P2P) and person-to-merchant (P2M) payments. It is available through all major Indian banks and through PSP apps such as PhonePe, Google Pay, and Paytm. UPI Payments Handbook | Page 1",
+    "header": "Document: UPI_Payments_Handbook.pdf | Section: 1. Overview of UPI | Page: 1",
+    "needs_review": false,
+    "review_note": ""
+  },
+  {
+    "id": "UPI_Payments_Handbook_pdf_p2_text_1",
+    "source": "UPI_Payments_Handbook.pdf",
+    "page": 2,
+    "section": "2. How a UPI payment works",
+    "chunk_type": "text",
+    "text": "2. How a UPI payment works The payer opens a PSP app and chooses the payee by entering a VPA, scanning a QR code, or selecting a saved contact. The app displays the registered payee name so the payer can check it before paying. The payer enters the amount and approves the payment with the UPI PIN. The remitter bank then debits the payer account. NPCI routes the message to the beneficiary bank, which credits the payee account. Both sides receive a confirmation. Every successful UPI payment carries a Unique Transaction Reference (UTR). The UTR is a 12-digit reference number that appears in the transaction details and is used when raising a complaint. If the beneficiary bank cannot credit the",
+    "header": "Document: UPI_Payments_Handbook.pdf | Section: 2. How a UPI payment works | Page: 2",
+    "needs_review": false,
+    "review_note": ""
+  },
+  {
+    "id": "UPI_Payments_Handbook_pdf_p2_text_2",
+    "source": "UPI_Payments_Handbook.pdf",
+    "page": 2,
+    "section": "2. How a UPI payment works",
+    "chunk_type": "text",
+    "text": "Transaction Reference (UTR). The UTR is a 12-digit reference number that appears in the transaction details and is used when raising a complaint. If the beneficiary bank cannot credit the payee, the transaction is treated as failed and the amount is returned to the payer. UPI Payments Handbook | Page 2",
+    "header": "Document: UPI_Payments_Handbook.pdf | Section: 2. How a UPI payment works | Page: 2",
+    "needs_review": false,
+    "review_note": ""
+  },
+  {
+    "id": "UPI_Payments_Handbook_pdf_p3_text_1",
+    "source": "UPI_Payments_Handbook.pdf",
+    "page": 3,
+    "section": "3. UPI transaction limits",
+    "chunk_type": "text",
+    "text": "3. UPI transaction limits The table below lists the main transaction limits that apply to UPI payments in India. Banks may apply lower limits for a customer account. Table 3.1: UPI limits by payment category UPI Payments Handbook | Page 3",
+    "header": "Document: UPI_Payments_Handbook.pdf | Section: 3. UPI transaction limits | Page: 3",
+    "needs_review": false,
+    "review_note": ""
+  },
+  {
+    "id": "UPI_Payments_Handbook_pdf_p3_table_1",
+    "source": "UPI_Payments_Handbook.pdf",
+    "page": 3,
+    "section": "3. UPI transaction limits",
+    "chunk_type": "table",
+    "text": "| Category | Per-transaction limit | Notes |\n| --- | --- | --- |\n| Standard P2P and P2M | Rs 1,00,000 | Most everyday payments |\n| Capital markets, insurance, collections | Rs 2,00,000 to Rs 5,00,000 | Subject to RBI category rules |\n| IPO and ASBA applications | Rs 5,00,000 | RBI permitted limit |\n| UPI Lite | Rs 1,000 | Small-value, no PIN at payment |",
+    "header": "Document: UPI_Payments_Handbook.pdf | Section: 3. UPI transaction limits | Page: 3",
+    "needs_review": false,
+    "review_note": ""
+  },
+  {
+    "id": "UPI_Payments_Handbook_pdf_p4_text_1",
+    "source": "UPI_Payments_Handbook.pdf",
+    "page": 4,
+    "section": "4. Ecosystem roles and charges",
+    "chunk_type": "text",
+    "text": "4. Ecosystem roles and charges UPI connects banks, apps, the central switch, and merchants. The first table shows the role of each participant. The second table summarizes the charges that apply to customers and merchants. Table 4.1: Roles in the UPI ecosystem Table 4.2: UPI charges UPI Payments Handbook | Page 4",
+    "header": "Document: UPI_Payments_Handbook.pdf | Section: 4. Ecosystem roles and charges | Page: 4",
+    "needs_review": false,
+    "review_note": ""
+  },
+  {
+    "id": "UPI_Payments_Handbook_pdf_p4_table_1",
+    "source": "UPI_Payments_Handbook.pdf",
+    "page": 4,
+    "section": "4. Ecosystem roles and charges",
+    "chunk_type": "table",
+    "text": "| Role | Example | Responsibility |\n| --- | --- | --- |\n| Remitter bank | Payer's bank | Debits the payer account |\n| Beneficiary bank | Payee's bank | Credits the payee account |\n| PSP app | PhonePe, Google Pay, Paytm | Provides the app and VPA |\n| NPCI | UPI switch | Routes and settles messages |\n| Merchant | Online or offline store | Receives the payment |",
+    "header": "Document: UPI_Payments_Handbook.pdf | Section: 4. Ecosystem roles and charges | Page: 4",
+    "needs_review": false,
+    "review_note": ""
+  },
+  {
+    "id": "UPI_Payments_Handbook_pdf_p4_table_2",
+    "source": "UPI_Payments_Handbook.pdf",
+    "page": 4,
+    "section": "4. Ecosystem roles and charges",
+    "chunk_type": "table",
+    "text": "| Payment type | Charge | Notes |\n| --- | --- | --- |\n| Person-to-person (P2P) | Free | No MDR |\n| Person-to-merchant (P2M) | Zero MDR | RBI mandate; merchants are not charged MDR |\n| UPI Lite | No charge | As per the issuer bank |",
+    "header": "Document: UPI_Payments_Handbook.pdf | Section: 4. Ecosystem roles and charges | Page: 4",
+    "needs_review": false,
+    "review_note": ""
+  },
+  {
+    "id": "UPI_Payments_Handbook_pdf_p5_scan_1",
+    "source": "UPI_Payments_Handbook.pdf",
+    "page": 5,
+    "section": "UPI HELP NOTICE: FAILED TRANSACTIONS AND REFUNDS",
+    "chunk_type": "scan",
+    "text": "**UPI HELP NOTICE: FAILED TRANSACTIONS AND REFUNDS** If your account is debited and the beneficiary account is not credited, the transaction is treated as a failed transaction. Raise a complaint in your PSP app or call your bank. Provide the 12-digit UTR shown in the transaction details. The bank must auto-reverse the debited amount within 48 hours. If the refund is delayed beyond 48 hours, the bank must pay compensation of Rs 100 per day for the delay. Keep the complaint reference until the refund is received. Never share your UPI PIN with anyone. A genuine bank or PSP employee will never ask for your PIN, OTP, or password.",
+    "header": "Document: UPI_Payments_Handbook.pdf | Section: UPI HELP NOTICE: FAILED TRANSACTIONS AND REFUNDS | Page: 5",
+    "needs_review": false,
+    "review_note": ""
+  },
+  {
+    "id": "UPI_Payments_Handbook_pdf_p6_scan_1",
+    "source": "UPI_Payments_Handbook.pdf",
+    "page": 6,
+    "section": "RBI SAFETY NOTICE: PROTECT YOURSELF FROM UPI FRAUD",
+    "chunk_type": "scan",
+    "text": "**RBI SAFETY NOTICE: PROTECT YOURSELF FROM UPI FRAUD** 1. Never approve a collect request unless you know the sender and the amount. 2. Never share your UPI PIN. The PIN is needed only to send money, never to receive money. 3. Report fraud immediately by calling the national cybercrime helpline 1930. 4. If you suspect a fraudulent debit, notify your bank at once so the account can be frozen. 5. Check the payee name shown by your app before entering the PIN. Remember: receiving money does not require a PIN.",
+    "header": "Document: UPI_Payments_Handbook.pdf | Section: RBI SAFETY NOTICE: PROTECT YOURSELF FROM UPI FRAUD | Page: 6",
+    "needs_review": false,
+    "review_note": ""
+  },
+  {
+    "id": "UPI_Payments_Handbook_pdf_p7_text_1",
+    "source": "UPI_Payments_Handbook.pdf",
+    "page": 7,
+    "section": "5. Charges, refunds, and complaint timelines",
+    "chunk_type": "text",
+    "text": "5. Charges, refunds, and complaint timelines Person-to-person UPI transfers are free for customers. Person-to-merchant UPI payments carry zero MDR under the RBI mandate, so a merchant must not be charged MDR for accepting UPI. When a UPI transaction fails after the payer account is debited, the bank must auto-reverse the amount within 48 hours. If the refund is delayed beyond 48 hours, the customer is entitled to compensation of Rs 100 per day for the delay. If a complaint is not resolved by the bank, the customer can escalate it to the RBI Banking Ombudsman. Keep the UTR and the complaint reference ready when escalating. UPI Payments Handbook | Page 7",
+    "header": "Document: UPI_Payments_Handbook.pdf | Section: 5. Charges, refunds, and complaint timelines | Page: 7",
+    "needs_review": false,
+    "review_note": ""
+  },
+  {
+    "id": "UPI_Payments_Handbook_pdf_p8_text_1",
+    "source": "UPI_Payments_Handbook.pdf",
+    "page": 8,
+    "section": "6. Glossary of UPI terms",
+    "chunk_type": "text",
+    "text": "6. Glossary of UPI terms VPA: Virtual Payment Address, an identifier such as name@bank that is used to send and receive UPI payments. PSP: Payment Service Provider, the app or bank that offers UPI payments to the customer. UTR: Unique Transaction Reference, the 12-digit number that identifies a UPI transaction. Collect request: a request sent by a payee asking the payer to approve a payment. The payer should approve it only when the payee and amount are known. UPI Lite: an on-device wallet for small-value payments that does not require a PIN at the time of payment. MDR: Merchant Discount Rate, the fee a merchant pays to accept a digital payment. UPI P2M payments have zero MDR. UPI Payments Handbook",
+    "header": "Document: UPI_Payments_Handbook.pdf | Section: 6. Glossary of UPI terms | Page: 8",
+    "needs_review": false,
+    "review_note": ""
+  },
+  {
+    "id": "UPI_Payments_Handbook_pdf_p8_text_2",
+    "source": "UPI_Payments_Handbook.pdf",
+    "page": 8,
+    "section": "6. Glossary of UPI terms",
+    "chunk_type": "text",
+    "text": "a PIN at the time of payment. MDR: Merchant Discount Rate, the fee a merchant pays to accept a digital payment. UPI P2M payments have zero MDR. UPI Payments Handbook | Page 8",
+    "header": "Document: UPI_Payments_Handbook.pdf | Section: 6. Glossary of UPI terms | Page: 8",
+    "needs_review": false,
+    "review_note": ""
+  }
+]

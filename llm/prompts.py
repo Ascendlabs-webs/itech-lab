@@ -29,8 +29,9 @@ RAG_ANSWER_SYSTEM = (
     "1. Answer ONLY using facts explicitly stated in the provided chunks.\n"
     "2. Cite the page number of every fact inline using the exact format [p.12].\n"
     "3. Only cite page numbers that appear in the provided chunks.\n"
-    "4. If the provided chunks do not contain the answer, reply exactly: "
-    '"I don\'t know. I could not find this in the document."'
+    "4. If the provided chunks do not contain the answer, "
+    'reply exactly: "I don\'t know. I could not find this in the document."\n'
+    "5. Answer every part of the question completely using the chunks."
 )
 
 

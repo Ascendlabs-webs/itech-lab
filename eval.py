@@ -547,11 +547,12 @@ async def run_eval(args: argparse.Namespace) -> int:
         if judge_prov is not None
         else None
     )
-    judge_label = (
-        f"{judge_prov.name}/{judge_prov.model}"
-        if judge_prov is not None
-        else "heuristic-exact-match"
-    )
+    if judge_prov is None:
+        judge_label = "heuristic-exact-match"
+    elif judge_prov.model.startswith(f"{judge_prov.name}/"):
+        judge_label = judge_prov.model
+    else:
+        judge_label = f"{judge_prov.name}/{judge_prov.model}"
 
     try:
         baseline_summary: RunSummary | None = None
