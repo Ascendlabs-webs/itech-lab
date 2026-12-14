@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lab 1 — LLM Service</title>
+  <title>Lab 2 — Document RAG Service</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -169,21 +169,24 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <main class="relative w-full mx-auto px-md sm:px-lg py-xl sm:py-2xl flex flex-col gap-lg" style="max-width: 760px;">
       <header class="flex flex-col gap-sm">
         <span class="font-label text-label-sm uppercase text-primary" data-design-text-token="label-sm">
-          Lab 1 · Milestone M1
+          Lab 2 · Milestone M2
         </span>
         <h1 class="font-display text-display-md-mobile sm:text-display-md text-on-surface text-balance" data-design-text-token="display-md">
-          LLM Service
+          Document RAG Service
         </h1>
         <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
-          Ask anything. Answers stream live, with <span class="text-info font-medium">Gemini</span> → <span class="text-violet font-medium">OpenRouter</span> → <span class="text-success font-medium">NVIDIA</span> fallback and caching.
+          Ask the <span class="text-info font-medium">UPI Payments Handbook</span> (14 chunks from text, table and scanned pages). Answers are grounded with page citations, plus chat and extraction.
         </p>
       </header>
 
       <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="flex flex-col gap-lg">
         <div class="flex items-center justify-between gap-md">
           <div role="tablist" aria-label="Service modes" class="inline-flex items-center gap-xs p-xs rounded-md bg-surface-container-low border border-outline-variant">
-            <button role="tab" id="tab-ask" type="button" aria-selected="true" aria-controls="panel-ask" tabindex="0" class="px-md py-sm rounded-sm bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
-              <span data-design-text-token="label-lg">Ask</span>
+            <button role="tab" id="tab-doc" type="button" aria-selected="true" aria-controls="panel-doc" tabindex="0" class="px-md py-sm rounded-sm bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+              <span data-design-text-token="label-lg">Document</span>
+            </button>
+            <button role="tab" id="tab-ask" type="button" aria-selected="false" aria-controls="panel-ask" tabindex="-1" class="px-md py-sm rounded-sm text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+              <span data-design-text-token="label-lg">Chat</span>
             </button>
             <button role="tab" id="tab-extract" type="button" aria-selected="false" aria-controls="panel-extract" tabindex="-1" class="px-md py-sm rounded-sm text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
               <span data-design-text-token="label-lg">Extract</span>
@@ -191,7 +194,83 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
         </div>
 
-        <section role="tabpanel" id="panel-ask" aria-labelledby="tab-ask" tabindex="0" class="flex flex-col gap-lg focus:outline-none">
+        <section role="tabpanel" id="panel-doc" aria-labelledby="tab-doc" tabindex="0" class="flex flex-col gap-lg focus:outline-none">
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-xl bg-surface-container-low border border-outline-variant p-md sm:p-lg flex flex-col gap-md">
+            <div class="flex flex-wrap items-center justify-between gap-sm">
+              <label for="doc-input" class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">
+                Ask the UPI Payments Handbook
+              </label>
+              <span class="font-mono text-mono-sm text-primary" data-design-text-token="mono-sm">POST /answer · 14 chunks</span>
+            </div>
+            <textarea id="doc-input" rows="3" placeholder="e.g. What is UPI Lite?" class="w-full rounded-md bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface placeholder:text-outline resize-y focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary"></textarea>
+
+            <footer class="flex flex-wrap items-center justify-between gap-sm">
+              <span class="font-body text-body-sm text-outline" data-design-text-token="body-sm">
+                Enter to ask · Shift+Enter for newline
+              </span>
+
+              <button id="doc-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-xs px-md py-sm rounded-md bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-low active:bg-primary-container disabled:opacity-40 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">search</span>
+                <span id="doc-btn-label" data-design-text-token="label-lg">Ask</span>
+              </button>
+            </footer>
+          </article>
+
+          <div id="doc-suggestions" class="flex flex-wrap items-center gap-sm" aria-label="Suggested document questions">
+            <button type="button" data-question="What is UPI Lite?" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="doc-chip inline-flex items-center gap-xs px-md py-sm rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container-high hover:text-on-surface hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+              <span class="material-symbols-outlined text-body-sm text-primary" aria-hidden="true">account_balance_wallet</span>
+              <span data-design-text-token="label-sm">What is UPI Lite?</span>
+            </button>
+            <button type="button" data-question="Who developed UPI and in which year was it launched?" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="doc-chip inline-flex items-center gap-xs px-md py-sm rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container-high hover:text-on-surface hover:border-violet focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+              <span class="material-symbols-outlined text-body-sm text-violet" aria-hidden="true">history_edu</span>
+              <span data-design-text-token="label-sm">Who built UPI and when?</span>
+            </button>
+            <button type="button" data-question="What is the per-transaction limit for UPI Lite?" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="doc-chip inline-flex items-center gap-xs px-md py-sm rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container-high hover:text-on-surface hover:border-tertiary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+              <span class="material-symbols-outlined text-body-sm text-tertiary" aria-hidden="true">payments</span>
+              <span data-design-text-token="label-sm">UPI Lite limit?</span>
+            </button>
+            <button type="button" data-question="Does receiving money through UPI require a PIN?" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="doc-chip inline-flex items-center gap-xs px-md py-sm rounded-full bg-surface-container border border-outline-variant text-on-surface-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container-high hover:text-on-surface hover:border-info focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface">
+              <span class="material-symbols-outlined text-body-sm text-info" aria-hidden="true">lock</span>
+              <span data-design-text-token="label-sm">PIN for receiving money?</span>
+            </button>
+          </div>
+
+          <div id="doc-status-row" aria-live="polite" class="flex flex-wrap items-center justify-between gap-sm px-xs min-h-[28px]">
+            <div id="doc-waiting" class="hidden items-center gap-sm">
+              <span class="material-symbols-outlined text-body-md text-primary" aria-hidden="true">progress_activity</span>
+              <span id="doc-waiting-text" class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Searching the document...</span>
+            </div>
+            <span id="doc-found" class="hidden items-center gap-xs px-sm py-xs rounded-full font-label text-label-sm" data-design-text-token="label-sm">grounded</span>
+          </div>
+
+          <div id="doc-error" role="alert" class="hidden rounded-lg bg-error-container border border-error px-md py-sm flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <span class="material-symbols-outlined text-body-md text-on-error-container" aria-hidden="true">error</span>
+              <p id="doc-error-message" class="font-body text-body-sm text-on-error-container" data-design-text-token="body-sm">The request failed.</p>
+            </div>
+            <button id="doc-retry-btn" type="button" class="shrink-0 inline-flex items-center justify-center gap-xs px-md py-xs rounded-md bg-surface-container-high text-on-surface border border-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:bg-surface-container-highest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span data-design-text-token="label-sm">Retry</span>
+            </button>
+          </div>
+
+          <article id="doc-answer-card" data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="rounded-xl bg-surface-container-low border border-outline-variant p-md sm:p-lg flex flex-col gap-md min-h-[180px]">
+            <header class="flex items-center justify-between gap-md pb-sm border-b border-outline-variant">
+              <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">
+                Grounded answer with citations
+              </span>
+              <button id="doc-copy-btn" type="button" aria-label="Copy answer" class="inline-flex items-center justify-center gap-xs px-sm py-xs rounded-sm bg-surface-container text-on-surface-variant border border-outline-variant font-label text-label-sm transition-colors duration-state-change ease-state-change hover:text-on-surface hover:bg-surface-container-high focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-surface-container-low">
+                <span id="doc-copy-icon" class="material-symbols-outlined text-body-sm" aria-hidden="true">content_copy</span>
+                <span id="doc-copy-label" data-design-text-token="label-sm">Copy</span>
+              </button>
+            </header>
+
+            <div id="doc-answer" aria-live="polite" aria-atomic="false" class="answer-prose font-body text-body-lg text-on-surface text-pretty whitespace-pre-wrap" data-design-text-token="body-lg"><span class="text-outline">Ask a question about the UPI Payments Handbook. The answer will cite the page it came from.</span></div>
+
+            <div id="doc-citations" class="hidden flex-col gap-sm border-t border-outline-variant pt-md"></div>
+          </article>
+        </section>
+
+        <section role="tabpanel" id="panel-ask" aria-labelledby="tab-ask" tabindex="0" hidden class="flex flex-col gap-lg focus:outline-none">
           <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-xl bg-surface-container-low border border-outline-variant p-md sm:p-lg flex flex-col gap-md">
             <label for="ask-input" class="sr-only">Ask anything</label>
             <textarea id="ask-input" rows="3" placeholder="Ask anything..." class="w-full rounded-md bg-surface-container-lowest border border-outline-variant px-md py-sm font-body text-body-md text-on-surface placeholder:text-outline resize-y focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary"></textarea>
@@ -410,12 +489,29 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       var extAmount = document.getElementById('ext-amount');
       var extDate = document.getElementById('ext-date');
       var extCurrency = document.getElementById('ext-currency');
+      var docInput = document.getElementById('doc-input');
+      var docBtn = document.getElementById('doc-btn');
+      var docBtnLabel = document.getElementById('doc-btn-label');
+      var docWaiting = document.getElementById('doc-waiting');
+      var docWaitingText = document.getElementById('doc-waiting-text');
+      var docFound = document.getElementById('doc-found');
+      var docError = document.getElementById('doc-error');
+      var docErrorMessage = document.getElementById('doc-error-message');
+      var docRetryBtn = document.getElementById('doc-retry-btn');
+      var docAnswer = document.getElementById('doc-answer');
+      var docCitations = document.getElementById('doc-citations');
+      var docCopyBtn = document.getElementById('doc-copy-btn');
+      var docCopyIcon = document.getElementById('doc-copy-icon');
+      var docCopyLabel = document.getElementById('doc-copy-label');
 
       var baseUrl = null;
       var isStreaming = false;
       var isExtracting = false;
+      var isAsking = false;
       var lastPrompt = '';
+      var lastQuestion = '';
       var wakeTimer = null;
+      var docWakeTimer = null;
 
       async function resolveBaseUrl() {
         if (baseUrl !== null) return baseUrl;
@@ -694,6 +790,177 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
           e.preventDefault();
           runExtract();
+        }
+      });
+
+      function setAsking(value) {
+        isAsking = value;
+        docBtn.disabled = value;
+        docBtnLabel.textContent = value ? 'Searching' : 'Ask';
+      }
+
+      function showDocWaiting(text) {
+        docWaitingText.textContent = text;
+        docWaiting.classList.remove('hidden');
+        docWaiting.classList.add('flex');
+      }
+
+      function hideDocWaiting() {
+        docWaiting.classList.add('hidden');
+        docWaiting.classList.remove('flex');
+      }
+
+      function showDocError(message) {
+        docErrorMessage.textContent = message || 'The request failed.';
+        docError.classList.remove('hidden');
+      }
+
+      function hideDocError() {
+        docError.classList.add('hidden');
+      }
+
+      function renderDocCitations(citations) {
+        docCitations.textContent = '';
+        if (!citations || !citations.length) {
+          docCitations.classList.add('hidden');
+          docCitations.classList.remove('flex');
+          return;
+        }
+        docCitations.classList.remove('hidden');
+        docCitations.classList.add('flex');
+        citations.forEach(function (citation) {
+          var card = document.createElement('div');
+          card.className = 'rounded-md bg-surface-container border border-outline-variant p-md flex flex-col gap-xs';
+          var head = document.createElement('div');
+          head.className = 'flex flex-wrap items-center justify-between gap-sm';
+          var page = document.createElement('span');
+          page.className = 'font-label text-label-sm text-primary';
+          page.textContent = 'p.' + citation.page;
+          var source = document.createElement('span');
+          source.className = 'font-mono text-mono-sm text-on-surface-variant';
+          source.textContent = citation.source || '';
+          head.appendChild(page);
+          head.appendChild(source);
+          var quote = document.createElement('p');
+          quote.className = 'font-body text-body-sm text-on-surface-variant';
+          quote.textContent = citation.quote || '';
+          card.appendChild(head);
+          card.appendChild(quote);
+          docCitations.appendChild(card);
+        });
+      }
+
+      async function runDocQuestion(rawQuestion) {
+        var question = (rawQuestion || '').trim();
+        if (!question || isAsking) return;
+        lastQuestion = question;
+
+        clearTimeout(docWakeTimer);
+        hideDocError();
+        hideDocWaiting();
+        setAsking(true);
+        docFound.classList.add('hidden');
+        docFound.classList.remove('inline-flex');
+        renderDocCitations([]);
+        docAnswer.innerHTML = '<span class="text-outline">Searching the document...</span>';
+        showDocWaiting('Searching the document...');
+
+        docWakeTimer = window.setTimeout(function () {
+          showDocWaiting('Waking up the server, please wait...');
+        }, 4000);
+
+        try {
+          var base = await resolveBaseUrl();
+          var response = await fetch(base + '/answer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question: question }),
+          });
+          clearTimeout(docWakeTimer);
+
+          if (!response.ok) {
+            var detail = '';
+            try {
+              detail = await response.text();
+            } catch (ignored) {
+              detail = '';
+            }
+            throw new Error('HTTP ' + response.status + (detail ? ': ' + detail.slice(0, 200) : ''));
+          }
+
+          var data = await response.json();
+          hideDocWaiting();
+          docAnswer.textContent = data.answer || '';
+
+          if (data.found) {
+            var count = data.citations ? data.citations.length : 0;
+            docFound.textContent = 'grounded · ' + count + ' citation' + (count === 1 ? '' : 's');
+            docFound.className = 'inline-flex items-center gap-xs px-sm py-xs rounded-full bg-success-container text-on-success-container font-label text-label-sm';
+          } else {
+            docFound.textContent = 'not found in document';
+            docFound.className = 'inline-flex items-center gap-xs px-sm py-xs rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm';
+          }
+          docFound.classList.remove('hidden');
+          renderDocCitations(data.citations);
+        } catch (error) {
+          hideDocWaiting();
+          docAnswer.innerHTML = '<span class="text-outline">No answer yet.</span>';
+          showDocError(error && error.message ? error.message : 'The request failed.');
+        } finally {
+          clearTimeout(docWakeTimer);
+          hideDocWaiting();
+          setAsking(false);
+        }
+      }
+
+      docBtn.addEventListener('click', function () {
+        runDocQuestion(docInput.value);
+      });
+
+      docInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          runDocQuestion(docInput.value);
+        }
+      });
+
+      docRetryBtn.addEventListener('click', function () {
+        runDocQuestion(lastQuestion);
+      });
+
+      var docChips = Array.prototype.slice.call(document.querySelectorAll('.doc-chip'));
+      docChips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var question = chip.getAttribute('data-question');
+          docInput.value = question;
+          runDocQuestion(question);
+        });
+      });
+
+      docCopyBtn.addEventListener('click', function () {
+        var text = docAnswer.textContent || '';
+        function markDocCopied() {
+          docCopyIcon.textContent = 'check';
+          docCopyLabel.textContent = 'Copied';
+          setTimeout(function () {
+            docCopyIcon.textContent = 'content_copy';
+            docCopyLabel.textContent = 'Copy';
+          }, 1500);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(markDocCopied).catch(function () {});
+        } else {
+          try {
+            var helper = document.createElement('textarea');
+            helper.value = text;
+            document.body.appendChild(helper);
+            helper.select();
+            document.execCommand('copy');
+            document.body.removeChild(helper);
+            markDocCopied();
+          } catch (ignored) {
+            /* clipboard unavailable */
+          }
         }
       });
     })();
