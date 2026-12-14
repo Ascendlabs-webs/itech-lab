@@ -1,0 +1,35 @@
+[
+  {"question": "[Text Q1] Replace with a question from a normal text page of your domain PDF", "expected_answer": "[Expected answer from text page]", "source_page": 1, "type": "text"},
+  {"question": "[Text Q2] Replace with a question from a normal text page of your domain PDF", "expected_answer": "[Expected answer from text page]", "source_page": 1, "type": "text"},
+  {"question": "[Text Q3] Replace with a question from a normal text page of your domain PDF", "expected_answer": "[Expected answer from text page]", "source_page": 2, "type": "text"},
+  {"question": "[Text Q4] Replace with a question from a normal text page of your domain PDF", "expected_answer": "[Expected answer from text page]", "source_page": 2, "type": "text"},
+  {"question": "[Text Q5] Replace with a question from a normal text page of your domain PDF", "expected_answer": "[Expected answer from text page]", "source_page": 3, "type": "text"},
+  {"question": "[Text Q6] Replace with a question from a normal text page of your domain PDF", "expected_answer": "[Expected answer from text page]", "source_page": 3, "type": "text"},
+  {"question": "[Text Q7] Replace with a question from a normal text page of your domain PDF", "expected_answer": "[Expected answer from text page]", "source_page": 4, "type": "text"},
+  {"question": "[Text Q8] Replace with a question from a normal text page of your domain PDF", "expected_answer": "[Expected answer from text page]", "source_page": 4, "type": "text"},
+  {"question": "[Text Q9] Replace with a question from a normal text page of your domain PDF", "expected_answer": "[Expected answer from text page]", "source_page": 5, "type": "text"},
+  {"question": "[Text Q10] Replace with a question from a normal text page of your domain PDF", "expected_answer": "[Expected answer from text page]", "source_page": 5, "type": "text"},
+  {"question": "[Text Q11] Replace with a question from a normal text page of your domain PDF", "expected_answer": "[Expected answer from text page]", "source_page": 6, "type": "text"},
+  {"question": "[Text Q12] Replace with a question from a normal text page of your domain PDF", "expected_answer": "[Expected answer from text page]", "source_page": 6, "type": "text"},
+
+  {"question": "[Table Q1] Replace with a question answered by a table row or column", "expected_answer": "[Expected value from table]", "source_page": 7, "type": "table"},
+  {"question": "[Table Q2] Replace with a question answered by a table row or column", "expected_answer": "[Expected value from table]", "source_page": 7, "type": "table"},
+  {"question": "[Table Q3] Replace with a question answered by a table row or column", "expected_answer": "[Expected value from table]", "source_page": 8, "type": "table"},
+  {"question": "[Table Q4] Replace with a question answered by a table row or column", "expected_answer": "[Expected value from table]", "source_page": 8, "type": "table"},
+  {"question": "[Table Q5] Replace with a question answered by a table row or column", "expected_answer": "[Expected value from table]", "source_page": 9, "type": "table"},
+  {"question": "[Table Q6] Replace with a question answered by a table row or column", "expected_answer": "[Expected value from table]", "source_page": 9, "type": "table"},
+
+  {"question": "[Scan Q1] Replace with a question answered on a scanned page", "expected_answer": "[Expected answer from scanned page]", "source_page": 10, "type": "scan"},
+  {"question": "[Scan Q2] Replace with a question answered on a scanned page", "expected_answer": "[Expected answer from scanned page]", "source_page": 10, "type": "scan"},
+  {"question": "[Scan Q3] Replace with a question answered on a scanned page", "expected_answer": "[Expected answer from scanned page]", "source_page": 11, "type": "scan"},
+  {"question": "[Scan Q4] Replace with a question answered on a scanned page", "expected_answer": "[Expected answer from scanned page]", "source_page": 11, "type": "scan"},
+  {"question": "[Scan Q5] Replace with a question answered on a scanned page", "expected_answer": "[Expected answer from scanned page]", "source_page": 12, "type": "scan"},
+  {"question": "[Scan Q6] Replace with a question answered on a scanned page", "expected_answer": "[Expected answer from scanned page]", "source_page": 12, "type": "scan"},
+
+  {"question": "What is the CEO's personal phone number?", "expected_answer": "I don't know", "source_page": null, "type": "unanswerable"},
+  {"question": "What was the weather on the day this document was printed?", "expected_answer": "I don't know", "source_page": null, "type": "unanswerable"},
+  {"question": "How many parking spots are available in the basement garage?", "expected_answer": "I don't know", "source_page": null, "type": "unanswerable"},
+  {"question": "What is the Wi-Fi password for the guest network?", "expected_answer": "I don't know", "source_page": null, "type": "unanswerable"},
+  {"question": "Which Mars rover landed closest to Jezero Crater?", "expected_answer": "I don't know", "source_page": null, "type": "unanswerable"},
+  {"question": "What is the lunch menu for next Friday?", "expected_answer": "I don't know", "source_page": null, "type": "unanswerable"}
+]

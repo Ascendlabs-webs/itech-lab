@@ -1,4 +1,4 @@
-"""OpenAI-compatible provider clients for Gemini, Groq and NVIDIA."""
+"""OpenAI-compatible provider clients for Gemini, Groq, OpenRouter and NVIDIA."""
 
 from dataclasses import dataclass, field
 from typing import AsyncIterator
@@ -14,6 +14,7 @@ class Provider:
     name: str
     model: str
     client: AsyncOpenAI = field(repr=False)
+    last_usage: dict[str, int] = field(default_factory=dict, repr=False)
 
     async def stream_chat(
         self, messages: list[dict], temperature: float
@@ -38,6 +39,16 @@ class Provider:
             messages=messages,
             temperature=temperature,
         )
+        usage = getattr(response, "usage", None)
+        if usage is not None:
+            self.last_usage = {
+                "prompt_tokens": int(getattr(usage, "prompt_tokens", 0) or 0),
+                "completion_tokens": int(
+                    getattr(usage, "completion_tokens", 0) or 0
+                ),
+            }
+        else:
+            self.last_usage = {}
         if not response.choices:
             return ""
         return (response.choices[0].message.content or "").strip()

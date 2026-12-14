@@ -1,0 +1,11 @@
+# Heavy PDF parsing and OCR packages — run on your laptop only, NOT on Render.
+pymupdf>=1.24
+pdfplumber>=0.11
+pytesseract>=0.3.10
+Pillow>=10.0
+numpy>=1.26
+httpx>=0.27
+python-dotenv>=1.0
+# Optional: uncomment if comparing Docling for complex tables or using Postgres + pgvector
+# docling>=2.0
+# psycopg[binary]>=3.1

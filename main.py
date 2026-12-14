@@ -1,4 +1,4 @@
-"""Lab 1 - LLM service with streaming, extraction, fallback and cache."""
+"""Lab 1 + Lab 2 - LLM service with streaming, extraction, RAG /answer, fallback and cache."""
 
 import json
 import re
@@ -17,6 +17,10 @@ from llm.extract import ExtractionError, Extractor
 from llm.prompts import CHAT_SYSTEM
 from llm.providers import build_providers
 from llm.router import AllProvidersFailed, Router, StreamInterrupted
+from rag.embeddings import Embedder
+from rag.pipeline import RAGPipeline
+from rag.rerank import Reranker
+from rag.store import load_store
 
 ROOT_DIR = Path(__file__).resolve().parent
 BONUS_PAGE = ROOT_DIR / "bonus" / "index.html"
@@ -41,6 +45,15 @@ router = Router(
     chunk_timeout=settings.provider_timeout,
     temperature=settings.chat_temperature,
 )
+vector_store = load_store(settings)
+rag_pipeline = RAGPipeline(
+    settings=settings,
+    router=router,
+    cache=cache,
+    store=vector_store,
+    embedder=Embedder(settings),
+    reranker=Reranker(settings),
+)
 
 
 @asynccontextmanager
@@ -51,10 +64,11 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Lab 1 - LLM Service",
-    version="1.0.0",
+    title="Lab 2 - LLM & Document RAG Service",
+    version="2.0.0",
     description=(
-        "Streaming chat, structured extraction, provider fallback and caching."
+        "Streaming chat, structured extraction, RAG /answer with citations, "
+        "provider fallback and caching."
     ),
     lifespan=lifespan,
 )
@@ -80,6 +94,23 @@ class ChatRequest(BaseModel):
 
 class ExtractRequest(BaseModel):
     text: str = Field(..., min_length=1, max_length=MAX_MESSAGE_CHARS)
+
+
+class AnswerRequest(BaseModel):
+    question: str = Field(..., min_length=1, max_length=MAX_MESSAGE_CHARS)
+    history: list[ChatMessage] = Field(default_factory=list)
+
+
+class Citation(BaseModel):
+    source: str
+    page: int
+    quote: str
+
+
+class AnswerResponse(BaseModel):
+    answer: str
+    found: bool
+    citations: list[Citation]
 
 
 def _sse(event: dict) -> str:
@@ -152,7 +183,11 @@ async def home():
     if BONUS_PAGE.exists():
         return FileResponse(BONUS_PAGE)
     return JSONResponse(
-        {"service": "Lab 1 LLM service", "docs": "/docs", "health": "/health"}
+        {
+            "service": "Lab 2 LLM + RAG service",
+            "docs": "/docs",
+            "health": "/health",
+        }
     )
 
 
@@ -163,6 +198,7 @@ async def health():
         "providers": _provider_info(),
         "provider_order": settings.provider_order,
         "cache": cache.stats(),
+        "rag_chunks": rag_pipeline.store.count(),
     }
 
 
@@ -245,3 +281,28 @@ async def extract(request: ExtractRequest):
     }
     cache.set(cache_key, body)
     return {**body, "cached": False}
+
+
+@app.post("/answer", response_model=AnswerResponse)
+async def answer(request: AnswerRequest):
+    if not rag_pipeline.router.providers:
+        raise HTTPException(
+            status_code=503,
+            detail=(
+                "No LLM provider configured. Set GEMINI_API_KEY, "
+                "GROQ_API_KEY or NVIDIA_API_KEY."
+            ),
+        )
+
+    history = _normalized_history(request.history)
+    try:
+        result = await rag_pipeline.answer(
+            question=request.question,
+            history=history,
+        )
+    except AllProvidersFailed as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    return result.to_api_response()

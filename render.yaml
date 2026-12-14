@@ -19,3 +19,9 @@ services:
         sync: false
       - key: ALLOWED_ORIGINS
         sync: false
+      - key: RAG_DATA_DIR
+        value: data
+      - key: RERANK_THRESHOLD
+        value: "0.25"
+      - key: DATABASE_URL
+        sync: false

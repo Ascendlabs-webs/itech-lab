@@ -25,6 +25,12 @@ class Completion:
     provider: str
     model: str
     latency_ms: int
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+
+
+def _estimate_tokens(text: str) -> int:
+    return max(1, len(text) // 4) if text else 0
 
 
 class Router:
@@ -133,6 +139,13 @@ class Router:
                 )
                 if not text:
                     raise RuntimeError("provider returned an empty response")
+                usage = getattr(provider, "last_usage", None) or {}
+                prompt_tokens = usage.get("prompt_tokens") or _estimate_tokens(
+                    " ".join(str(m.get("content", "")) for m in messages)
+                )
+                completion_tokens = usage.get(
+                    "completion_tokens"
+                ) or _estimate_tokens(text)
                 return Completion(
                     text=text,
                     provider=provider.name,
@@ -140,6 +153,8 @@ class Router:
                     latency_ms=int(
                         (time.perf_counter() - started) * 1000
                     ),
+                    prompt_tokens=prompt_tokens,
+                    completion_tokens=completion_tokens,
                 )
             except Exception as exc:
                 errors.append(f"{provider.name}: {str(exc)[:200]}")
